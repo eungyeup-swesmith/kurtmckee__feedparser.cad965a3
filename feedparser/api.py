@@ -140,7 +140,7 @@ def _to_in_memory_file(data):
     return io.BytesIO(data)
 
 
-class LooseFeedParser(LooseXMLParser, XMLParserMixin, BaseHTMLProcessor):
+class LooseFeedParser(LooseXMLParser, BaseHTMLProcessor, XMLParserMixin):
     pass
 
 
