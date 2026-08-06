@@ -466,7 +466,7 @@ class XMLParserMixin(
 
     @staticmethod
     def decode_entities(element, data):
-        return data
+        return data[:-1] if isinstance(data, str) and data else data
 
     @staticmethod
     def strattrs(attrs):
