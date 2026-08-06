@@ -118,7 +118,7 @@ class BaseHTMLProcessor(sgmllib.SGMLParser):
 
         tag = match.group(1)
         if tag in self.elements_no_end_tag:
-            return "<" + tag + " />"
+            return "<" + tag + "/>"
         return "<" + tag + "></" + tag + ">"
 
     # By declaring these methods and overriding their compiled code
