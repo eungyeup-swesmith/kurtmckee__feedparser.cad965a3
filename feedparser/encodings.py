@@ -101,55 +101,9 @@ def convert_to_utf8(
 ) -> bytes:
     """Detect and convert the character encoding to UTF-8."""
 
-    # This is so much trickier than it sounds, it's not even funny.
-    # According to RFC 3023 ('XML Media Types'), if the HTTP Content-Type
-    # is application/xml, application/*+xml,
-    # application/xml-external-parsed-entity, or application/xml-dtd,
-    # the encoding given in the charset parameter of the HTTP Content-Type
-    # takes precedence over the encoding given in the XML prefix within the
-    # document, and defaults to 'utf-8' if neither are specified.  But, if
-    # the HTTP Content-Type is text/xml, text/*+xml, or
-    # text/xml-external-parsed-entity, the encoding given in the XML prefix
-    # within the document is ALWAYS IGNORED and only the encoding given in
-    # the charset parameter of the HTTP Content-Type header should be
-    # respected, and it defaults to 'us-ascii' if not specified.
-
-    # Furthermore, discussion on the atom-syntax mailing list with the
-    # author of RFC 3023 leads me to the conclusion that any document
-    # served with a Content-Type of text/* and no charset parameter
-    # must be treated as us-ascii.  (We now do this.)  And also that it
-    # must always be flagged as non-well-formed.  (We now do this too.)
-
-    # If Content-Type is unspecified (input was local file or non-HTTP source)
-    # or unrecognized (server just got it totally wrong), then go by the
-    # encoding given in the XML prefix of the document and default to
-    # 'iso-8859-1' as per the HTTP specification (RFC 2616).
-
-    # Then, assuming we didn't find a character encoding in the HTTP headers
-    # (and the HTTP Content-type allowed us to look in the body), we need
-    # to sniff the first few bytes of the XML data and try to determine
-    # whether the encoding is ASCII-compatible.  Section F of the XML
-    # specification shows the way here:
-    # http://www.w3.org/TR/REC-xml/#sec-guessing-no-ext-info
-
-    # If the sniffed encoding is not ASCII-compatible, we need to make it
-    # ASCII compatible so that we can sniff further into the XML declaration
-    # to find the encoding attribute, which will tell us the true encoding.
-
-    # Of course, none of this guarantees that we will be able to parse the
-    # feed in the declared character encoding (assuming it was declared
-    # correctly, which many are not).
-
     bom_encoding = ""
     xml_encoding = ""
 
-    # Look at the first few bytes of the document to guess what
-    # its encoding may be. We only need to decode enough of the
-    # document that we can use an ASCII-compatible regular
-    # expression to search for an XML encoding declaration.
-    # The heuristic follows the XML specification, section F:
-    # http://www.w3.org/TR/REC-xml/#sec-guessing-no-ext-info
-    # Check for BOMs first.
     if data[:4] == codecs.BOM_UTF32_BE:
         bom_encoding = "utf-32be"
         data = data[4:]
@@ -165,7 +119,6 @@ def convert_to_utf8(
     elif data[:3] == codecs.BOM_UTF8:
         bom_encoding = "utf-8"
         data = data[3:]
-    # Check for the characters '<?xm' in several encodings.
     elif data[:4] == EBCDIC_MARKER:
         bom_encoding = "cp037"
     elif data[:4] == UTF16BE_MARKER:
@@ -188,7 +141,6 @@ def convert_to_utf8(
 
     if xml_encoding_match:
         xml_encoding = xml_encoding_match.groups()[0].decode("utf-8").lower()
-        # Normalize the xml_encoding if necessary.
         if bom_encoding and (
             xml_encoding
             in (
@@ -210,11 +162,6 @@ def convert_to_utf8(
         ):
             xml_encoding = bom_encoding
 
-    # Find the HTTP Content-Type and, hopefully, a character
-    # encoding provided by the server. The Content-Type is used
-    # to choose the "correct" encoding among the BOM encoding,
-    # XML declaration encoding, and HTTP encoding, following the
-    # heuristic defined in RFC 3023.
     http_content_type = http_headers.get("content-type") or ""
     http_content_type, http_encoding = parse_content_type(http_content_type)
 
@@ -227,12 +174,13 @@ def convert_to_utf8(
     text_content_types = ("text/xml", "text/xml-external-parsed-entity")
     json_content_types = ("application/feed+json", "application/json")
     json = False
+
     if http_content_type in application_content_types or (
         http_content_type.startswith("application/")
         and http_content_type.endswith("+xml")
     ):
         acceptable_content_type = 1
-        rfc3023_encoding = http_encoding or xml_encoding or "utf-8"
+        rfc3023_encoding = xml_encoding or http_encoding or "utf-8"
     elif http_content_type in text_content_types or (
         http_content_type.startswith("text/") and http_content_type.endswith("+xml")
     ):
@@ -244,26 +192,19 @@ def convert_to_utf8(
         http_content_type = json_content_types[0]
         acceptable_content_type = 1
         json = True
-        rfc3023_encoding = http_encoding or "utf-8"  # RFC 7159, 8.1.
+        rfc3023_encoding = http_encoding or "utf-8"
     elif http_content_type.startswith("text/"):
         rfc3023_encoding = http_encoding or "us-ascii"
     elif http_headers and "content-type" not in http_headers:
         rfc3023_encoding = xml_encoding or "iso-8859-1"
     else:
         rfc3023_encoding = xml_encoding or "utf-8"
-    # gb18030 is a superset of gb2312, so always replace gb2312
-    # with gb18030 for greater compatibility.
+
     if rfc3023_encoding.lower() == "gb2312":
         rfc3023_encoding = "gb18030"
     if xml_encoding.lower() == "gb2312":
         xml_encoding = "gb18030"
 
-    # there are four encodings to keep track of:
-    # - http_encoding is the encoding declared in the Content-Type HTTP header
-    # - xml_encoding is the encoding declared in the <?xml declaration
-    # - bom_encoding is the encoding sniffed from the first 4 bytes of the XML data
-    # - rfc3023_encoding is the actual encoding, as per RFC 3023
-    #   and a variety of other conflicting specifications
     error: FeedparserError | None = None
 
     if http_headers and (not acceptable_content_type):
@@ -273,10 +214,9 @@ def convert_to_utf8(
             msg = "no Content-type specified"
         error = NonXMLContentType(msg)
 
-    # determine character encoding
     known_encoding = False
     tried_encodings = []
-    # try: HTTP encoding, declared XML encoding, encoding sniffed from BOM
+
     for encoding_to_try in (
         rfc3023_encoding,
         xml_encoding,
@@ -290,28 +230,31 @@ def convert_to_utf8(
             proposed_encoding = encoding_to_try(data)
         else:
             proposed_encoding = encoding_to_try
+
         if not proposed_encoding:
             continue
         if proposed_encoding in tried_encodings:
             continue
+
         tried_encodings.append(proposed_encoding)
+
         try:
             text = data.decode(proposed_encoding)
         except (UnicodeDecodeError, LookupError):
             continue
 
         known_encoding = True
+
         if not json:
-            # Update the encoding in the opening XML processing instruction.
             new_declaration = """<?xml version='1.0' encoding='utf-8'?>"""
             if RE_XML_DECLARATION.search(text):
                 text = RE_XML_DECLARATION.sub(new_declaration, text)
             else:
                 text = new_declaration + "\n" + text
+
         data = text.encode("utf-8")
         break
 
-    # if still no luck, give up
     if not known_encoding:
         error = CharacterEncodingUnknown(
             "document encoding unknown, I tried "
@@ -326,11 +269,13 @@ def convert_to_utf8(
         )
         rfc3023_encoding = proposed_encoding
 
-    result["content-type"] = http_content_type  # for selecting the parser
+    result["content-type"] = http_content_type
     result["encoding"] = rfc3023_encoding
+
     if error:
         result["bozo"] = True
         result["bozo_exception"] = error
+
     return data
 
 
