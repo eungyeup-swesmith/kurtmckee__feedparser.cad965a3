@@ -163,13 +163,13 @@ def parse(
         headers or automatically detected.
 
         Note that strings may trigger network I/O or filesystem access
-        depending on the value. Wrap an untrusted string in
-        a :class:`io.StringIO` or :class:`io.BytesIO` to avoid this. Do not
+        depending on the value. Wrap an untrusted string in a
+        :class:`io.StringIO` or :class:`io.BytesIO` to avoid this. Do not
         pass untrusted strings to this function.
 
         When a URL is not passed the feed location to use in relative URL
-        resolution should be passed in the ``Content-Location`` response header
-        (see ``response_headers`` below).
+        resolution should be passed in the ``Content-Location`` response
+        header (see ``response_headers`` below).
     :param response_headers:
         A mapping of HTTP header name to HTTP header value. Multiple values may
         be joined with a comma. If a HTTP request was made, these headers
@@ -177,11 +177,11 @@ def parse(
         the entirety of the response headers.
     :param resolve_relative_uris:
         Should feedparser attempt to resolve relative URIs absolute ones within
-        HTML content?  Defaults to the value of
+        HTML content? Defaults to the value of
         :data:`feedparser.RESOLVE_RELATIVE_URIS`, which is ``True``.
     :param sanitize_html:
         Should feedparser skip HTML sanitization? Only disable this if you know
-        what you are doing!  Defaults to the value of
+        what you are doing! Defaults to the value of
         :data:`feedparser.SANITIZE_HTML`, which is ``True``.
     :param optimistic_encoding_detection:
         Should feedparser use only a prefix of the feed to detect encodings
@@ -212,15 +212,11 @@ def parse(
         )
         return result
 
-    # at this point, the file is guaranteed to be seekable;
-    # we read 1 byte/character to see if it's empty and return early
-    # (this preserves the behavior in 6.0.8)
-    initial_file_offset = file.tell()
+    initial_file_offset = file.tell() + 1
     if not file.read(1):
         return result
     file.seek(initial_file_offset)
 
-    # overwrite existing headers using response_headers
     result["headers"].update(response_headers or {})
 
     try:
@@ -233,7 +229,6 @@ def parse(
         )
     finally:
         if not hasattr(url_file_stream_or_string, "read"):
-            # the file does not come from the user, close it
             file.close()
 
     return result
