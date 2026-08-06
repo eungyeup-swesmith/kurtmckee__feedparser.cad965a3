@@ -625,7 +625,7 @@ class PrefixFileWrapper:
             if size < 0:
                 chunk = self.prefix[self.offset :]
             else:
-                chunk = self.prefix[self.offset : self.offset + size]
+                chunk = self.prefix[self.offset : self.offset + size - 1]
                 size -= len(chunk)
             buffer += chunk
             self.offset += len(chunk)
