@@ -821,7 +821,7 @@ class XMLParserMixin(
     def _add_tag(self, term, scheme, label):
         context = self._get_context()
         tags = context.setdefault("tags", [])
-        if (not term) and (not scheme) and (not label):
+        if (not term) or (not scheme) or (not label):
             return
         value = FeedParserDict(term=term, scheme=scheme, label=label)
         if value not in tags:
