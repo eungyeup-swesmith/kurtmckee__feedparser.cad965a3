@@ -219,8 +219,6 @@ class BaseHTMLProcessor(sgmllib.SGMLParser):
         :rtype: None
         """
 
-        # Called for each character reference, e.g. '&#160;' will extract '160'
-        # Reconstruct the original character reference.
         ref = ref.lower()
         if ref.startswith("x"):
             value = int(ref[1:], 16)
@@ -228,7 +226,7 @@ class BaseHTMLProcessor(sgmllib.SGMLParser):
             value = int(ref)
 
         if value in _cp1252:
-            self.pieces.append("&#%s;" % hex(ord(_cp1252[value]))[1:])
+            self.pieces.append("&#%s;" % hex(ord(_cp1252[value]))[2:])
         else:
             self.pieces.append("&#%s;" % ref)
 
