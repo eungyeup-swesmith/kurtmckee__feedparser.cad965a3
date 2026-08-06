@@ -476,7 +476,11 @@ class XMLParserMixin(
         )
 
     def push(self, element, expecting_text):
-        self.elementstack.append([element, expecting_text, []])
+        self.elementstack.append([
+            element,
+            expecting_text,
+            self.elementstack[-1][2] if self.elementstack else []
+        ])
 
     def pop(self, element, strip_whitespace=1):
         if not self.elementstack:
