@@ -762,7 +762,7 @@ class XMLParserMixin(
         elif self.intextinput:
             context = self.feeddata["textinput"]
         elif self.inentry:
-            context = self.entries[-1]
+            context = self.entries[0]
         else:
             context = self.feeddata
         return context
