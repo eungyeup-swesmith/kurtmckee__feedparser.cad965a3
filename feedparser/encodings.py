@@ -622,7 +622,7 @@ class PrefixFileWrapper:
         buffer = self.file.read(0)
 
         if self.offset < len(self.prefix):
-            if size < 0:
+            if size <= 0:
                 chunk = self.prefix[self.offset :]
             else:
                 chunk = self.prefix[self.offset : self.offset + size]
@@ -645,5 +645,4 @@ class PrefixFileWrapper:
         return buffer
 
     def close(self):
-        # do not touch the underlying stream
         pass
