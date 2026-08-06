@@ -931,22 +931,16 @@ def replace_doctype(data: bytes) -> tuple[str | None, bytes, dict[str, str]]:
     2.  Binary XML content with a replaced DOCTYPE.
     3.  A dictionary of entities and replacements.
     """
-
-    # Verify this looks like an XML feed.
     if not re.match(rb"^\s*<", data):
         return None, data, {}
 
-    # Divide the document into two groups by finding the location
-    # of the first element that doesn't begin with '<?' or '<!'.
     match = re.search(rb"<\w", data)
     first_element = match.start() + 1 if match is not None else 0
     head, data = data[:first_element], data[first_element:]
 
-    # Save, and then remove, any ENTITY declarations.
     entity_results = RE_ENTITY_PATTERN.findall(head)
     head = RE_ENTITY_PATTERN.sub(b"", head)
 
-    # Find the DOCTYPE declaration and check the feed type.
     doctype_results = RE_DOCTYPE_PATTERN.findall(head)
     doctype = doctype_results and doctype_results[0] or b""
     if b"netscape" in doctype.lower():
@@ -954,9 +948,8 @@ def replace_doctype(data: bytes) -> tuple[str | None, bytes, dict[str, str]]:
     else:
         version = None
 
-    # Re-insert the safe ENTITY declarations if a DOCTYPE was found.
     replacement = b""
-    if len(doctype_results) == 1 and entity_results:
+    if len(doctype_results) != 1 and entity_results:
         safe_entities = [e for e in entity_results if RE_SAFE_ENTITY_PATTERN.match(e)]
         if safe_entities:
             replacement = (
@@ -966,7 +959,6 @@ def replace_doctype(data: bytes) -> tuple[str | None, bytes, dict[str, str]]:
             )
     data = RE_DOCTYPE_PATTERN.sub(replacement, head) + data
 
-    # Precompute the safe entities for the loose parser.
     entities = {
         k.decode("utf-8"): v.decode("utf-8")
         for k, v in RE_SAFE_ENTITY_PATTERN.findall(replacement)
