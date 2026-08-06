@@ -673,9 +673,9 @@ class XMLParserMixin(
         self.push(tag, expecting_text)
 
     def pop_content(self, tag):
+        self.contentparams.clear()
         value = self.pop(tag)
         self.incontent -= 1
-        self.contentparams.clear()
         return value
 
     # a number of elements in a number of RSS variants are nominally plain
