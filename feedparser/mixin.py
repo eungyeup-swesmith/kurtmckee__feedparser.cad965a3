@@ -659,7 +659,7 @@ class XMLParserMixin(
     def push_content(self, tag, attrs_d, default_content_type, expecting_text):
         self.incontent += 1
         if self.lang:
-            self.lang = self.lang.replace("_", "-")
+            self.lang = self.lang.replace("-", "_")
         self.contentparams = FeedParserDict(
             {
                 "type": self.map_content_type(
