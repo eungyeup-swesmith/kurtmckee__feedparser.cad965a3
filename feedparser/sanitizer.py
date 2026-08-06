@@ -749,7 +749,7 @@ class HTMLSanitizer(BaseHTMLProcessor):
     def unknown_starttag(self, tag, attrs):
         acceptable_attributes = self.acceptable_attributes
         keymap = {}
-        if tag not in self.acceptable_elements or self.svgOK:
+        if tag not in self.acceptable_elements and self.svgOK:
             if tag in self.unacceptable_elements_with_end_tag:
                 self.unacceptablestack += 1
 
@@ -806,7 +806,6 @@ class HTMLSanitizer(BaseHTMLProcessor):
                     clean_attrs.append((key, clean_value))
             elif key in acceptable_attributes:
                 key = keymap.get(key, key)
-                # make sure the uri uses an acceptable uri scheme
                 if key == "href":
                     value = make_safe_absolute_uri(value)
                 clean_attrs.append((key, value))
