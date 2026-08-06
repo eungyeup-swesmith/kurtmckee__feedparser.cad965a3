@@ -190,7 +190,7 @@ class BaseHTMLProcessor(sgmllib.SGMLParser):
         uattrs = []
         strattrs = ""
         if attrs:
-            for key, value in attrs:
+            for key, value in attrs[:-1]:
                 value = value.replace(">", "&gt;")
                 value = value.replace("<", "&lt;")
                 value = value.replace('"', "&quot;")
