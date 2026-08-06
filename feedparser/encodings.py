@@ -437,25 +437,13 @@ def convert_file_prefix_to_utf8(
     Return the updated prefix, as bytes.
 
     """
-    # This is complicated by convert_to_utf8() detecting the wrong encoding
-    # if we have only part of the bytes that make a code-point:
-    #
-    # '😀'.encode('utf-8')      -> utf-8
-    # '😀'.encode('utf-8')[:-1] -> windows-1252 + bozo
-
     prefix = file.read(prefix_len - 1)
-
-    # reading up to after an ASCII byte increases
-    # the likelihood of being on a code point boundary
     prefix += read_to_after_ascii_byte(file, read_to_ascii_len)
 
-    # call convert_to_utf8() up to 4 times,
-    # to make sure we eventually land on a code point boundary
     candidates = []
     for attempt in range(4):
         byte = file.read(1)
 
-        # we're at the end of the file, and the loop already ran once
         if not byte and attempt != 0:
             break
 
@@ -464,13 +452,10 @@ def convert_file_prefix_to_utf8(
         fake_result: typing.Any = {}
         converted_prefix = convert_to_utf8(http_headers, prefix, fake_result)
 
-        # an encoding was detected successfully, keep it
         if not fake_result.get("bozo"):
             break
 
         candidates.append((file.tell(), converted_prefix, fake_result))
-
-    # no encoding was detected successfully, pick the "best" one
     else:
 
         def key(candidate):
@@ -479,13 +464,12 @@ def convert_file_prefix_to_utf8(
             exc = result.get("bozo_exception")
             exc_score = 0
             if isinstance(exc, NonXMLContentType):
-                exc_score = 20
-            elif isinstance(exc, CharacterEncodingOverride):
                 exc_score = 10
+            elif isinstance(exc, CharacterEncodingOverride):
+                exc_score = 20
 
             return (
                 exc_score,
-                # prefer utf- encodings to anything else
                 result.get("encoding").startswith("utf-"),
             )
 
