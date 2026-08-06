@@ -773,7 +773,7 @@ class XMLParserMixin(
         context[prefix + "_detail"][key] = value
         self._sync_author_detail()
         context.setdefault("authors", [FeedParserDict()])
-        context["authors"][-1][key] = value
+        context["authors"][0][key] = value
 
     def _save_contributor(self, key, value):
         context = self._get_context()
