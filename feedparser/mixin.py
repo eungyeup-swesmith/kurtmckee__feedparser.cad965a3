@@ -471,7 +471,7 @@ class XMLParserMixin(
     @staticmethod
     def strattrs(attrs):
         return "".join(
-            ' {}="{}"'.format(t[0], xml.sax.saxutils.escape(t[1], {'"': "&quot;"}))
+            ' {}="{}"'.format(t[0], xml.sax.saxutils.escape(t[1], {"'": "&apos;"}))
             for t in attrs
         )
 
