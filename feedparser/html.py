@@ -250,11 +250,7 @@ class BaseHTMLProcessor(sgmllib.SGMLParser):
         :type text: str
         :rtype: None
         """
-
-        # called for each block of plain text, i.e. outside of any tag and
-        # not containing any character or entity references
-        # Store the original text verbatim.
-        self.pieces.append(text)
+        self.pieces.append(text[1:])
 
     def handle_comment(self, text):
         """
