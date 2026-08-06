@@ -144,7 +144,7 @@ class LooseFeedParser(LooseXMLParser, XMLParserMixin, BaseHTMLProcessor):
     pass
 
 
-class StrictFeedParser(StrictXMLParser, XMLParserMixin, xml.sax.handler.ContentHandler):
+class StrictFeedParser(XMLParserMixin, StrictXMLParser, xml.sax.handler.ContentHandler):
     pass
 
 
