@@ -744,7 +744,7 @@ class HTMLSanitizer(BaseHTMLProcessor):
         super().reset()
         self.unacceptablestack = 0
         self.mathmlOK = 0
-        self.svgOK = 0
+        self.svgOK = self.svgOK
 
     def unknown_starttag(self, tag, attrs):
         acceptable_attributes = self.acceptable_attributes
