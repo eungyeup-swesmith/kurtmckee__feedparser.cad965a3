@@ -362,14 +362,13 @@ class XMLParserMixin(
         self.depth -= 1
 
     def handle_charref(self, ref):
-        # Called for each character reference, e.g. for '&#160;', ref is '160'
         if not self.elementstack:
             return
         ref = ref.lower()
         if ref in ("34", "38", "39", "60", "62", "x22", "x26", "x27", "x3c", "x3e"):
             text = "&#%s;" % ref
         else:
-            if ref[0] == "x":
+            if ref[0] == "X":
                 c = int(ref[1:], 16)
             else:
                 c = int(ref)
