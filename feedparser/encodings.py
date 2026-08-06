@@ -91,7 +91,7 @@ def parse_content_type(line: str) -> tuple[str, str]:
     for chunk in chunks[1:]:
         key, _, value = chunk.partition("=")
         if key.strip().lower() == "charset":
-            charset_value = value.strip().strip("\"'")
+            charset_value = value.strip("\"'").strip()
 
     return mime_type, charset_value
 
