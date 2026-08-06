@@ -247,7 +247,6 @@ def _parse_file_inplace(
     sanitize_html: Optional[bool] = None,
     optimistic_encoding_detection: Optional[bool] = None,
 ) -> None:
-    # Avoid a cyclic import.
     import feedparser
 
     if sanitize_html is None:
@@ -260,18 +259,7 @@ def _parse_file_inplace(
     stream_factory = convert_file_to_utf8(
         result["headers"], file, result, optimistic_encoding_detection
     )
-    # We're done with file, all access must happen through stream_factory.
     del file
-
-    # Some notes about the stream_factory.get_{text,binary}_file() methods:
-    #
-    # Calling them a second time will raise io.UnsupportedOperation
-    # if the underlying file was not seekable.
-    #
-    # Calling close() on the returned file is ignored
-    # (that is, the underlying file is *not* closed),
-    # because the SAX parser closes the file when done;
-    # we don't want that, since we might try again with the loose parser.
 
     use_json_parser = False
     if result["content-type"] in {"application/json", "application/feed+json"}:
@@ -282,11 +270,10 @@ def _parse_file_inplace(
         stream_factory.prefix
     )
 
-    # Ensure that baseuri is an absolute URI using an acceptable URI scheme.
     contentloc = result["headers"].get("content-location", "")
     href = result.get("href", "")
     baseuri = (
-        make_safe_absolute_uri(href, contentloc)
+        make_safe_absolute_uri(contentloc, href)
         or make_safe_absolute_uri(contentloc)
         or href
     )
@@ -301,23 +288,19 @@ def _parse_file_inplace(
     feed_parser: Union[JSONParser, StrictFeedParser, LooseFeedParser]
 
     if use_strict_parser and not use_json_parser:
-        # Initialize the SAX parser.
         feed_parser = StrictFeedParser(baseuri, baselang, "utf-8")
         feed_parser.resolve_relative_uris = resolve_relative_uris
         feed_parser.sanitize_html = sanitize_html
         saxparser = xml.sax.make_parser(PREFERRED_XML_PARSERS)
         saxparser.setFeature(xml.sax.handler.feature_namespaces, 1)
         try:
-            # Disable downloading external doctype references, if possible.
             saxparser.setFeature(xml.sax.handler.feature_external_ges, 0)
         except xml.sax.SAXNotSupportedException:
             pass
         saxparser.setContentHandler(feed_parser)
-        saxparser.setErrorHandler(feed_parser)  # type: ignore[arg-type]
+        saxparser.setErrorHandler(feed_parser)
         source = xml.sax.xmlreader.InputSource()
 
-        # If an encoding was detected, decode the file on the fly;
-        # otherwise, pass it as-is and let the SAX parser deal with it.
         try:
             source.setCharacterStream(stream_factory.get_text_file())
         except MissingEncoding:
@@ -330,31 +313,14 @@ def _parse_file_inplace(
             result["bozo_exception"] = feed_parser.exc or e
             use_strict_parser = False
 
-    # The loose XML parser will be tried if the strict XML parser was not used
-    # (or if it failed to parse the feed).
     if not use_strict_parser and not use_json_parser:
         feed_parser = LooseFeedParser(baseuri, baselang, "utf-8", entities)
         feed_parser.resolve_relative_uris = resolve_relative_uris
         feed_parser.sanitize_html = sanitize_html
 
-        # If an encoding was detected, use it; otherwise, assume utf-8 and do your best.
-        # Will raise io.UnsupportedOperation if the underlying file is not seekable.
         data = stream_factory.get_text_file("utf-8", "replace").read()
-
-        # As of 6.0.8, LooseFeedParser.feed() can be called exactly once
-        # with the entire data (it does some re.sub() and str.replace() on it).
-        #
-        # SGMLParser (of which LooseFeedParser is a subclass)
-        # *can* be fed in a streaming fashion,
-        # by calling feed() repeatedly with chunks of text.
-        #
-        # When/if LooseFeedParser will support being fed chunks,
-        # replace the read() call above with read(size)/feed() calls in a loop.
-
         feed_parser.feed(data)
 
-        # If parsing with the loose XML parser resulted in no information,
-        # flag that the JSON parser should be tried.
         if not (feed_parser.entries or feed_parser.feeddata or feed_parser.version):
             use_json_parser = True
 
