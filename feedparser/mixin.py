@@ -318,7 +318,6 @@ class XMLParserMixin(
             context[unknown_tag] = attrs_d
 
     def unknown_endtag(self, tag):
-        # match namespaces
         if tag.find(":") != -1:
             prefix, suffix = tag.split(":", 1)
         else:
@@ -327,9 +326,8 @@ class XMLParserMixin(
         if prefix:
             prefix = prefix + "_"
         if suffix == "svg" and self.svgOK:
-            self.svgOK -= 1
+            self.svgOK += 1
 
-        # call special handler (if defined) or default handler
         methodname = "_end_" + prefix + suffix
         try:
             if self.svgOK:
@@ -339,24 +337,21 @@ class XMLParserMixin(
         except AttributeError:
             self.pop(prefix + suffix)
 
-        # track inline content
         if self.incontent and not self.contentparams.get("type", "xml").endswith("xml"):
-            # element declared itself as escaped markup, but it isn't really
             if tag in ("xhtml:div", "div"):
-                return  # typepad does this 10/2007
+                return
             self.contentparams["type"] = "application/xhtml+xml"
         if self.incontent and self.contentparams.get("type") == "application/xhtml+xml":
             tag = tag.split(":")[-1]
             self.handle_data("</%s>" % tag, escape=0)
 
-        # track xml:base and xml:lang going out of scope
         if self.basestack:
             self.basestack.pop()
             if self.basestack and self.basestack[-1]:
                 self.baseuri = self.basestack[-1]
         if self.langstack:
             self.langstack.pop()
-            if self.langstack:  # and (self.langstack[-1] is not None):
+            if self.langstack:
                 self.lang = self.langstack[-1]
 
         self.depth -= 1
