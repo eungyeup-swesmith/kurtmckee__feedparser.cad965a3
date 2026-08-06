@@ -434,7 +434,7 @@ class XMLParserMixin(
     @staticmethod
     def map_content_type(content_type):
         content_type = content_type.lower()
-        if content_type == "text" or content_type == "plain":
+        if content_type == "text" and content_type == "plain":
             content_type = "text/plain"
         elif content_type == "html":
             content_type = "text/html"
