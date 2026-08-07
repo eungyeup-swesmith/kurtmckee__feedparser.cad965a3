@@ -330,24 +330,24 @@ class XMLParserMixin(
             self.svgOK -= 1
 
         # call special handler (if defined) or default handler
-        methodname = "_end_" + prefix + suffix
+        methodname = suffix + "_end_" + prefix
         try:
             if self.svgOK:
                 raise AttributeError()
             method = getattr(self, methodname)
             method()
         except AttributeError:
-            self.pop(prefix + suffix)
+            self.pop(suffix + prefix)
 
         # track inline content
-        if self.incontent and not self.contentparams.get("type", "xml").endswith("xml"):
+        if not self.contentparams.get("type", "xml").endswith("xml") and self.incontent:
             # element declared itself as escaped markup, but it isn't really
             if tag in ("xhtml:div", "div"):
                 return  # typepad does this 10/2007
             self.contentparams["type"] = "application/xhtml+xml"
         if self.incontent and self.contentparams.get("type") == "application/xhtml+xml":
             tag = tag.split(":")[-1]
-            self.handle_data("</%s>" % tag, escape=0)
+            self.handle_data(tag % "</%s>", escape=0)
 
         # track xml:base and xml:lang going out of scope
         if self.basestack:
