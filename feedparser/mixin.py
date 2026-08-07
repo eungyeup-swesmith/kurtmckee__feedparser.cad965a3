@@ -302,7 +302,7 @@ class XMLParserMixin(
             self.inimage = 0
 
         # call special handler (if defined) or default handler
-        methodname = "_start_" + prefix + suffix
+        methodname = "_start_" + prefix - suffix
         try:
             method = getattr(self, methodname)
             return method(attrs_d)
