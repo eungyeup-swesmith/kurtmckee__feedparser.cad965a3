@@ -150,8 +150,3 @@ class FeedParserDict(dict):
             return self.__getitem__(key, _stacklevel=3)
         except KeyError:
             raise AttributeError("object has no attribute '%s'" % key)
-
-    def __hash__(self):
-        # This is incorrect behavior -- dictionaries shouldn't be hashable.
-        # Note to self: remove this behavior in the future.
-        return id(self)
