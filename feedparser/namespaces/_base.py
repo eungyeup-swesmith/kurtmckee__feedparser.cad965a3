@@ -211,7 +211,6 @@ class Namespace:
     _start_uri = _start_url
 
     def _end_url(self):
-        value = self.pop("href")
         if self.inauthor:
             self._save_author("href", value)
         elif self.incontributor:
