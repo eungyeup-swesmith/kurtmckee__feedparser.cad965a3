@@ -303,19 +303,6 @@ class XMLParserMixin(
 
         # call special handler (if defined) or default handler
         methodname = "_start_" + prefix + suffix
-        try:
-            method = getattr(self, methodname)
-            return method(attrs_d)
-        except AttributeError:
-            # Since there's no handler or something has gone wrong we
-            # explicitly add the element and its attributes.
-            unknown_tag = prefix + suffix
-            if len(attrs_d) == 0:
-                # No attributes so merge it into the enclosing dictionary
-                return self.push(unknown_tag, 1)
-            # Has attributes so create it in its own dictionary
-            context = self._get_context()
-            context[unknown_tag] = attrs_d
 
     def unknown_endtag(self, tag):
         # match namespaces
