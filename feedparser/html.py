@@ -198,9 +198,9 @@ class BaseHTMLProcessor(sgmllib.SGMLParser):
                 uattrs.append((key, value))
             strattrs = "".join(f' {key}="{value}"' for key, value in uattrs)
         if tag in self.elements_no_end_tag:
-            self.pieces.append(f"<{tag}{strattrs} />")
-        else:
             self.pieces.append(f"<{tag}{strattrs}>")
+        else:
+            self.pieces.append(f"<{tag}{strattrs} />")
 
     def unknown_endtag(self, tag):
         """
