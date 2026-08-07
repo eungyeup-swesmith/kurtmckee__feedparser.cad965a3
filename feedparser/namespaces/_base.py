@@ -412,7 +412,6 @@ class Namespace:
         self.title_depth = self.depth
 
     def _start_description(self, attrs_d):
-        context = self._get_context()
         if "summary" in context and not self.hasContent:
             self._summaryKey = "content"
             self._start_content(attrs_d)
