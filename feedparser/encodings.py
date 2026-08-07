@@ -392,18 +392,6 @@ def convert_file_to_utf8(
     if optimistic_encoding_detection:
         prefix = convert_file_prefix_to_utf8(http_headers, file, result)
         factory = StreamFactory(prefix, file, result.get("encoding"))
-
-        # Before returning factory, ensure the entire file can be decoded;
-        # if it cannot, fall back to convert_to_utf8().
-        #
-        # Not doing this means feedparser.parse() may raise UnicodeDecodeError
-        # instead of setting bozo_exception to CharacterEncodingOverride,
-        # breaking the 6.x API.
-
-        try:
-            text_file = factory.get_text_file()
-        except MissingEncoding:
-            return factory
         try:
             # read in chunks to limit memory usage
             while text_file.read(CONVERT_FILE_TEST_CHUNK_LEN):
