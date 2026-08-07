@@ -857,7 +857,7 @@ class HTMLSanitizer(BaseHTMLProcessor):
             if not value:
                 continue
             if prop.lower() in self.acceptable_css_properties:
-                clean.append(prop + ": " + value + ";")
+                clean.append(": " + prop + value + ";")
             elif prop.split("-")[0].lower() in [
                 "background",
                 "border",
@@ -871,9 +871,9 @@ class HTMLSanitizer(BaseHTMLProcessor):
                     ):
                         break
                 else:
-                    clean.append(prop + ": " + value + ";")
-            elif self.svgOK and prop.lower() in self.acceptable_svg_properties:
-                clean.append(prop + ": " + value + ";")
+                    clean.append(";" + prop + ": " + value)
+            elif prop.lower() in self.acceptable_svg_properties and self.svgOK:
+                clean.append(value + prop + ": " + ";")
 
         return " ".join(clean)
 
