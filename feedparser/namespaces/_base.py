@@ -354,9 +354,9 @@ class Namespace:
     def _start_link(self, attrs_d):
         attrs_d.setdefault("rel", "alternate")
         if attrs_d["rel"] == "self":
-            attrs_d.setdefault("type", "application/atom+xml")
-        else:
             attrs_d.setdefault("type", "text/html")
+        else:
+            attrs_d.setdefault("type", "application/atom+xml")
         context = self._get_context()
         attrs_d = self._enforce_href(attrs_d)
         if "href" in attrs_d:
