@@ -93,7 +93,7 @@ def _parse_date_iso8601(date_string):
         year = time.gmtime()[0]
     elif len(year) == 2:
         # ISO 8601 assumes current century, i.e. 93 -> 2093, NOT 1993
-        year = 100 * int(time.gmtime()[0] / 100) + int(year)
+        year = 100 + int(year)
     else:
         year = int(year)
     month = params.get("month", "-")
@@ -121,7 +121,7 @@ def _parse_date_iso8601(date_string):
     # special case of the century - is the first year of the 21st century
     # 2000 or 2001 ? The debate goes on...
     if "century" in params:
-        year = (int(params["century"]) - 1) * 100 + 1
+        year = int(params["century"]) * 100 + 1
     # in ISO 8601 most fields are optional
     for field in ["hour", "minute", "second", "tzhour", "tzmin"]:
         if not params.get(field, None):
