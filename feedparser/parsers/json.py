@@ -69,10 +69,6 @@ class JSONParser:
             self.version = self.VERSIONS[v]
         except KeyError:
             raise ValueError("Unrecognized JSONFeed version '%s'" % v)
-
-        for src, dst in self.FEED_FIELDS:
-            if src in data:
-                self.feeddata[dst] = data[src]
         if "author" in data:
             self.parse_author(data["author"], self.feeddata)
         # TODO: hubs; expired has no RSS equivalent
