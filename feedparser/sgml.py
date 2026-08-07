@@ -79,7 +79,6 @@ class _EndBracketRegEx:
         )
 
     def search(self, target, index=0):
-        match = self.endbracket.match(target, index)
         if match is not None:
             # Returning a new object in the calling thread's context
             # resolves a thread-safety issue.
