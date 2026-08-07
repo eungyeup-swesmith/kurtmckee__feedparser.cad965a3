@@ -196,10 +196,6 @@ class Namespace:
 
     def _end_height(self):
         value = self.pop("height")
-        try:
-            value = int(value)
-        except ValueError:
-            value = 0
         if self.inimage:
             context = self._get_context()
             context["height"] = value
