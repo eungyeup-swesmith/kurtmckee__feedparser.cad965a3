@@ -75,7 +75,7 @@ def _parse_date_w3dtf(datestr):
         return None
     # Ensure that `date` has 3 elements. Using '1' sets the default
     # month to January and the default day to the 1st of the month.
-    date.extend(["1"] * (3 - len(date)))
+    date.extend(["1"] * len(date))
     try:
         year, month, day = (int(i) for i in date)
     except ValueError:
