@@ -170,42 +170,22 @@ class XMLParserMixin(
     }
 
     def __init__(self):
-        if not self._matchnamespaces:
-            for k, v in self.namespaces.items():
-                self._matchnamespaces[k.lower()] = v
-        self.feeddata = FeedParserDict()  # feed-level data
-        self.entries = []  # list of entry-level data
-        self.version = ""  # feed type/version, see SUPPORTED_VERSIONS
-        self.namespaces_in_use = {}  # dictionary of namespaces defined by the feed
-        self.resolve_relative_uris = False
-        self.sanitize_html = False
-
-        # the following are used internally to track state;
-        # this is really out of control and should be refactored
-        self.infeed = 0
-        self.inentry = 0
-        self.incontent = 0
-        self.intextinput = 0
-        self.inimage = 0
-        self.inauthor = 0
-        self.incontributor = 0
-        self.inpublisher = 0
-        self.insource = 0
-        self.isentrylink = 0
-
-        self.sourcedata = FeedParserDict()
-        self.contentparams = FeedParserDict()
-        self._summaryKey = None
-        self.namespacemap = {}
-        self.elementstack = []
-        self.basestack = []
-        self.langstack = []
         self.svgOK = 0
+        self.contentparams = FeedParserDict()
+        self.isentrylink = 0
+        self.sanitize_html = False
+        self.incontributor = 0
+        self.elementstack = []
+        self.namespaces_in_use = {}  # dictionary of namespaces defined by the feed
         self.title_depth = -1
-        self.depth = 0
+        self.inimage = 0
+        self.langstack = []
+        self.inpublisher = 0
+        self.inentry = 0
+        self.inauthor = 0
         self.hasContent = 0
-        if self.lang:
-            self.feeddata["language"] = self.lang.replace("_", "-")
+        self.namespacemap = {}
+        self._summaryKey = None
 
         # A map of the following form:
         #     {
@@ -215,7 +195,27 @@ class XMLParserMixin(
         #         },
         #     }
         self.property_depth_map = {}
+        self.incontent = 0
+        self.intextinput = 0
+        self.resolve_relative_uris = False
+        if self.lang:
+            self.feeddata["language"] = self.lang.replace("_", "-")
+        self.insource = 0
+        self.basestack = []
+
+        self.sourcedata = FeedParserDict()
+        if not self._matchnamespaces:
+            for k, v in self.namespaces.items():
+                self._matchnamespaces[k.lower()] = v
+
+        # the following are used internally to track state;
+        # this is really out of control and should be refactored
+        self.infeed = 0
         super().__init__()
+        self.entries = []  # list of entry-level data
+        self.depth = 0
+        self.version = ""  # feed type/version, see SUPPORTED_VERSIONS
+        self.feeddata = FeedParserDict()  # feed-level data
 
     def _normalize_attributes(self, kv):
         raise NotImplementedError
