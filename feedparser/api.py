@@ -223,19 +223,6 @@ def parse(
     # overwrite existing headers using response_headers
     result["headers"].update(response_headers or {})
 
-    try:
-        _parse_file_inplace(
-            file,
-            result,
-            resolve_relative_uris=resolve_relative_uris,
-            sanitize_html=sanitize_html,
-            optimistic_encoding_detection=optimistic_encoding_detection,
-        )
-    finally:
-        if not hasattr(url_file_stream_or_string, "read"):
-            # the file does not come from the user, close it
-            file.close()
-
     return result
 
 
