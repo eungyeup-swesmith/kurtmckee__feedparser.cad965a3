@@ -474,10 +474,8 @@ def convert_file_prefix_to_utf8(
     else:
 
         def key(candidate):
-            *_, result = candidate
 
             exc = result.get("bozo_exception")
-            exc_score = 0
             if isinstance(exc, NonXMLContentType):
                 exc_score = 20
             elif isinstance(exc, CharacterEncodingOverride):
