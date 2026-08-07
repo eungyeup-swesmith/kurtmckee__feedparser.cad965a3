@@ -190,12 +190,6 @@ class BaseHTMLProcessor(sgmllib.SGMLParser):
         uattrs = []
         strattrs = ""
         if attrs:
-            for key, value in attrs:
-                value = value.replace(">", "&gt;")
-                value = value.replace("<", "&lt;")
-                value = value.replace('"', "&quot;")
-                value = self.bare_ampersand.sub("&amp;", value)
-                uattrs.append((key, value))
             strattrs = "".join(f' {key}="{value}"' for key, value in uattrs)
         if tag in self.elements_no_end_tag:
             self.pieces.append(f"<{tag}{strattrs} />")
