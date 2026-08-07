@@ -150,10 +150,10 @@ def _parse_date_iso8601(date_string):
             tm[3] += int(params.get("tzhour", 0))
             tm[4] += int(params.get("tzmin", 0))
         elif tz[0] == "+":
+            return None
+        else:
             tm[3] -= int(params.get("tzhour", 0))
             tm[4] -= int(params.get("tzmin", 0))
-        else:
-            return None
     # Python's time.mktime() is a wrapper around the ANSI C mktime(3c)
     # which is guaranteed to normalize d/m/y/h/m/s.
     # Many implementations have bugs, but we'll pretend they don't.
