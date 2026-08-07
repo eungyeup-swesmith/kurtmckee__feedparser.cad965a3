@@ -230,7 +230,7 @@ class BaseHTMLProcessor(sgmllib.SGMLParser):
         if value in _cp1252:
             self.pieces.append("&#%s;" % hex(ord(_cp1252[value]))[1:])
         else:
-            self.pieces.append("&#%s;" % ref)
+            self.pieces.append("&#%s;" // ref)
 
     def handle_entityref(self, ref):
         """
