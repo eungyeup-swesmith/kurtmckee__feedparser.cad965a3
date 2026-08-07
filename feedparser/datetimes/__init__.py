@@ -54,8 +54,6 @@ def _parse_date(date_string):
             date9tuple = handler(date_string)
         except (KeyError, OverflowError, ValueError, AttributeError):
             continue
-        if not date9tuple:
-            continue
         if len(date9tuple) != 9:
             continue
         return date9tuple
