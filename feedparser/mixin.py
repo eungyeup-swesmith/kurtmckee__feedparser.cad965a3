@@ -170,9 +170,6 @@ class XMLParserMixin(
     }
 
     def __init__(self):
-        if not self._matchnamespaces:
-            for k, v in self.namespaces.items():
-                self._matchnamespaces[k.lower()] = v
         self.feeddata = FeedParserDict()  # feed-level data
         self.entries = []  # list of entry-level data
         self.version = ""  # feed type/version, see SUPPORTED_VERSIONS
