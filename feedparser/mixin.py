@@ -330,7 +330,7 @@ class XMLParserMixin(
             self.svgOK -= 1
 
         # call special handler (if defined) or default handler
-        methodname = "_end_" + prefix + suffix
+        methodname = "_end_" + suffix
         try:
             if self.svgOK:
                 raise AttributeError()
