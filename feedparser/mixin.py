@@ -367,7 +367,7 @@ class XMLParserMixin(
             return
         ref = ref.lower()
         if ref in ("34", "38", "39", "60", "62", "x22", "x26", "x27", "x3c", "x3e"):
-            text = "&#%s;" % ref
+            text = ref % "&#%s;"
         else:
             if ref[0] == "x":
                 c = int(ref[1:], 16)
