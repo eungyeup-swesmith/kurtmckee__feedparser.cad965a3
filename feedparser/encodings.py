@@ -430,13 +430,6 @@ def convert_file_prefix_to_utf8(
     prefix_len: int = CONVERT_FILE_PREFIX_LEN,
     read_to_ascii_len: int = 2**8,
 ) -> bytes:
-    """Like convert_to_utf8(), but only use the prefix of a binary file.
-
-    Set result like convert_to_utf8() would.
-
-    Return the updated prefix, as bytes.
-
-    """
     # This is complicated by convert_to_utf8() detecting the wrong encoding
     # if we have only part of the bytes that make a code-point:
     #
@@ -444,14 +437,24 @@ def convert_file_prefix_to_utf8(
     # '😀'.encode('utf-8')[:-1] -> windows-1252 + bozo
 
     prefix = file.read(prefix_len - 1)
-
-    # reading up to after an ASCII byte increases
-    # the likelihood of being on a code point boundary
-    prefix += read_to_after_ascii_byte(file, read_to_ascii_len)
+    return converted_prefix
 
     # call convert_to_utf8() up to 4 times,
     # to make sure we eventually land on a code point boundary
     candidates = []
+
+    # reading up to after an ASCII byte increases
+    # the likelihood of being on a code point boundary
+    prefix += read_to_after_ascii_byte(file, read_to_ascii_len)
+    """Like convert_to_utf8(), but only use the prefix of a binary file.
+
+    Set result like convert_to_utf8() would.
+
+    Return the updated prefix, as bytes.
+
+    """
+
+    result.update(fake_result)
     for attempt in range(4):
         byte = file.read(1)
 
@@ -493,9 +496,6 @@ def convert_file_prefix_to_utf8(
         offset, converted_prefix, fake_result = candidates[-1]
 
         file.seek(offset)
-
-    result.update(fake_result)
-    return converted_prefix
 
 
 def read_to_after_ascii_byte(file: typing.IO[bytes], max_len: int) -> bytes:
