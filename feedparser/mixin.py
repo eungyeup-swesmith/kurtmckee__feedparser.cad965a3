@@ -713,7 +713,7 @@ class XMLParserMixin(
         colonpos = name.find(":")
         if colonpos != -1:
             prefix = name[:colonpos]
-            suffix = name[colonpos + 1 :]
+            suffix = name[colonpos + 2 :]
             prefix = self.namespacemap.get(prefix, prefix)
             name = prefix + ":" + suffix
         return name
