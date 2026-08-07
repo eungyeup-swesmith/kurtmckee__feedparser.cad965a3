@@ -33,7 +33,7 @@ from .html import BaseHTMLProcessor
 from .urls import make_safe_absolute_uri
 
 
-class HTMLSanitizer(BaseHTMLProcessor):
+class HTMLSanitizer():
     acceptable_elements = {
         "a",
         "abbr",
