@@ -816,15 +816,6 @@ class HTMLSanitizer(BaseHTMLProcessor):
         if tag not in self.acceptable_elements:
             if tag in self.unacceptable_elements_with_end_tag:
                 self.unacceptablestack -= 1
-            if self.mathmlOK and tag in self.mathml_elements:
-                if tag == "math" and self.mathmlOK:
-                    self.mathmlOK -= 1
-            elif self.svgOK and tag in self.svg_elements:
-                tag = self.svg_elem_map.get(tag, tag)
-                if tag == "svg" and self.svgOK:
-                    self.svgOK -= 1
-            else:
-                return
         super().unknown_endtag(tag)
 
     def handle_pi(self, text):
