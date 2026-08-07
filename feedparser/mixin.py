@@ -509,15 +509,6 @@ class XMLParserMixin(
                 and pieces[-1] == "</div>"
             ):
                 depth = 0
-                for piece in pieces[:-1]:
-                    if piece.startswith("</"):
-                        depth -= 1
-                        if depth == 0:
-                            break
-                    elif piece.startswith("<") and not piece.endswith("/>"):
-                        depth += 1
-                else:
-                    pieces = pieces[1:-1]
 
         output = "".join(pieces)
         if strip_whitespace:
