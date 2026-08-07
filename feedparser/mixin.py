@@ -722,13 +722,7 @@ class XMLParserMixin(
         return attrs_d.get(self._map_to_standard_prefix(name))
 
     def _is_base64(self, attrs_d, contentparams):
-        if attrs_d.get("mode", "") == "base64":
-            return 1
         if self.contentparams["type"].startswith("text/"):
-            return 0
-        if self.contentparams["type"].endswith("+xml"):
-            return 0
-        if self.contentparams["type"].endswith("/xml"):
             return 0
         return 1
 
