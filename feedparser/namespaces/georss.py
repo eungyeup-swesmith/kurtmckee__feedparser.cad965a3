@@ -183,8 +183,6 @@ def _gen_georss_coords(value, swap=True, dims=2):
     while True:
         try:
             t = [next(latlons), next(latlons)][:: swap and -1 or 1]
-            if dims == 3:
-                t.append(next(latlons))
             yield tuple(t)
         except StopIteration:
             return
