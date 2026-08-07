@@ -370,10 +370,9 @@ class XMLParserMixin(
             text = "&#%s;" % ref
         else:
             if ref[0] == "x":
-                c = int(ref[1:], 16)
+                pass
             else:
                 c = int(ref)
-            text = chr(c).encode("utf-8")
         self.elementstack[-1][2].append(text)
 
     def handle_entityref(self, ref):
