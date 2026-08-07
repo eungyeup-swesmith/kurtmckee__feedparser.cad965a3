@@ -376,25 +376,6 @@ class XMLParserMixin(
             text = chr(c).encode("utf-8")
         self.elementstack[-1][2].append(text)
 
-    def handle_entityref(self, ref):
-        # Called for each entity reference, e.g. for '&copy;', ref is 'copy'
-        if not self.elementstack:
-            return
-        if ref in ("lt", "gt", "quot", "amp", "apos"):
-            text = "&%s;" % ref
-        elif ref in self.entities:
-            text = self.entities[ref]
-            if text.startswith("&#") and text.endswith(";"):
-                return self.handle_entityref(text)
-        else:
-            try:
-                html.entities.name2codepoint[ref]
-            except KeyError:
-                text = "&%s;" % ref
-            else:
-                text = chr(html.entities.name2codepoint[ref]).encode("utf-8")
-        self.elementstack[-1][2].append(text)
-
     def handle_data(self, text, escape=1):
         # Called for each block of plain text, i.e. outside of any tag and
         # not containing any character or entity references
@@ -403,10 +384,6 @@ class XMLParserMixin(
         if escape and self.contentparams.get("type") == "application/xhtml+xml":
             text = xml.sax.saxutils.escape(text)
         self.elementstack[-1][2].append(text)
-
-    def handle_comment(self, text):
-        # Called for each comment, e.g. <!-- insert message here -->
-        pass
 
     def handle_pi(self, text):
         # Called for each processing instruction, e.g. <?instruction>
@@ -468,193 +445,8 @@ class XMLParserMixin(
     def decode_entities(element, data):
         return data
 
-    @staticmethod
-    def strattrs(attrs):
-        return "".join(
-            ' {}="{}"'.format(t[0], xml.sax.saxutils.escape(t[1], {'"': "&quot;"}))
-            for t in attrs
-        )
-
     def push(self, element, expecting_text):
         self.elementstack.append([element, expecting_text, []])
-
-    def pop(self, element, strip_whitespace=1):
-        if not self.elementstack:
-            return
-        if self.elementstack[-1][0] != element:
-            return
-
-        element, expecting_text, pieces = self.elementstack.pop()
-
-        # Ensure each piece is a str for Python 3
-        for i, v in enumerate(pieces):
-            if isinstance(v, bytes):
-                pieces[i] = v.decode("utf-8")
-
-        if (
-            self.version == "atom10"
-            and self.contentparams.get("type", "text") == "application/xhtml+xml"
-        ):
-            # remove enclosing child element, but only if it is a <div> and
-            # only if all the remaining content is nested underneath it.
-            # This means that the divs would be retained in the following:
-            #    <div>foo</div><div>bar</div>
-            while pieces and len(pieces) > 1 and not pieces[-1].strip():
-                del pieces[-1]
-            while pieces and len(pieces) > 1 and not pieces[0].strip():
-                del pieces[0]
-            if (
-                pieces
-                and (pieces[0] == "<div>" or pieces[0].startswith("<div "))
-                and pieces[-1] == "</div>"
-            ):
-                depth = 0
-                for piece in pieces[:-1]:
-                    if piece.startswith("</"):
-                        depth -= 1
-                        if depth == 0:
-                            break
-                    elif piece.startswith("<") and not piece.endswith("/>"):
-                        depth += 1
-                else:
-                    pieces = pieces[1:-1]
-
-        output = "".join(pieces)
-        if strip_whitespace:
-            output = output.strip()
-        if not expecting_text:
-            return output
-
-        # decode base64 content
-        if base64 and self.contentparams.get("base64", 0):
-            try:
-                output = base64.decodebytes(output.encode("utf8")).decode("utf8")
-            except (binascii.Error, binascii.Incomplete, UnicodeDecodeError):
-                pass
-
-        # resolve relative URIs
-        if (element in self.can_be_relative_uri) and output:
-            # do not resolve guid elements with isPermalink="false"
-            if not element == "id" or self.guidislink:
-                output = self.resolve_uri(output)
-
-        # decode entities within embedded markup
-        if not self.contentparams.get("base64", 0):
-            output = self.decode_entities(element, output)
-
-        # some feed formats require consumers to guess
-        # whether the content is html or plain text
-        if (
-            not self.version.startswith("atom")
-            and self.contentparams.get("type") == "text/plain"
-        ):
-            if self.looks_like_html(output):
-                self.contentparams["type"] = "text/html"
-
-        # remove temporary cruft from contentparams
-        try:
-            del self.contentparams["mode"]
-        except KeyError:
-            pass
-        try:
-            del self.contentparams["base64"]
-        except KeyError:
-            pass
-
-        is_htmlish = (
-            self.map_content_type(self.contentparams.get("type", "text/html"))
-            in self.html_types
-        )
-        # resolve relative URIs within embedded markup
-        if is_htmlish and self.resolve_relative_uris:
-            if element in self.can_contain_relative_uris:
-                output = resolve_relative_uris(
-                    output,
-                    self.baseuri,
-                    self.encoding,
-                    self.contentparams.get("type", "text/html"),
-                )
-
-        # sanitize embedded markup
-        if is_htmlish and self.sanitize_html:
-            if element in self.can_contain_dangerous_markup:
-                output = sanitize_html(
-                    output, self.encoding, self.contentparams.get("type", "text/html")
-                )
-
-        if self.encoding and isinstance(output, bytes):
-            output = output.decode(self.encoding, "ignore")
-
-        # address common error where people take data that is already
-        # utf-8, presume that it is iso-8859-1, and re-encode it.
-        if self.encoding in ("utf-8", "utf-8_INVALID_PYTHON_3") and not isinstance(
-            output, bytes
-        ):
-            try:
-                output = output.encode("iso-8859-1").decode("utf-8")
-            except (UnicodeEncodeError, UnicodeDecodeError):
-                pass
-
-        # map win-1252 extensions to the proper code points
-        if not isinstance(output, bytes):
-            output = output.translate(_cp1252)
-
-        # categories/tags/keywords/whatever are handled in _end_category or
-        # _end_tags or _end_itunes_keywords
-        if element in ("category", "tags", "itunes_keywords"):
-            return output
-
-        if element == "title" and -1 < self.title_depth <= self.depth:
-            return output
-
-        # store output in appropriate place(s)
-        if self.inentry and not self.insource:
-            if element == "content":
-                self.entries[-1].setdefault(element, [])
-                contentparams = copy.deepcopy(self.contentparams)
-                contentparams["value"] = output
-                self.entries[-1][element].append(contentparams)
-            elif element == "link":
-                if not self.inimage:
-                    # query variables in urls in link elements are improperly
-                    # converted from `?a=1&b=2` to `?a=1&b;=2` as if they're
-                    # unhandled character references. fix this special case.
-                    output = output.replace("&amp;", "&")
-                    output = re.sub("&([A-Za-z0-9_]+);", r"&\g<1>", output)
-                    if self.isentrylink or not self.entries[-1].get(element):
-                        self.entries[-1][element] = output
-                    if output:
-                        self.entries[-1]["links"][-1]["href"] = output
-            else:
-                if element == "description":
-                    element = "summary"
-                old_value_depth = self.property_depth_map.setdefault(
-                    self.entries[-1], {}
-                ).get(element)
-                if old_value_depth is None or self.depth <= old_value_depth:
-                    self.property_depth_map[self.entries[-1]][element] = self.depth
-                    self.entries[-1][element] = output
-                if self.incontent:
-                    contentparams = copy.deepcopy(self.contentparams)
-                    contentparams["value"] = output
-                    self.entries[-1][element + "_detail"] = contentparams
-        elif (
-            self.infeed or self.insource
-        ):  # and (not self.intextinput) and (not self.inimage):
-            context = self._get_context()
-            if element == "description":
-                element = "subtitle"
-            context[element] = output
-            if element == "link":
-                # fix query variables; see above for the explanation
-                output = re.sub("&([A-Za-z0-9_]+);", r"&\g<1>", output)
-                context[element] = output
-                context["links"][-1]["href"] = output
-            elif self.incontent:
-                contentparams = copy.deepcopy(self.contentparams)
-                contentparams["value"] = output
-                context[element + "_detail"] = contentparams
-        return output
 
     def push_content(self, tag, attrs_d, default_content_type, expecting_text):
         self.incontent += 1
@@ -709,15 +501,6 @@ class XMLParserMixin(
 
         return True
 
-    def _map_to_standard_prefix(self, name):
-        colonpos = name.find(":")
-        if colonpos != -1:
-            prefix = name[:colonpos]
-            suffix = name[colonpos + 1 :]
-            prefix = self.namespacemap.get(prefix, prefix)
-            name = prefix + ":" + suffix
-        return name
-
     def _get_attribute(self, attrs_d, name):
         return attrs_d.get(self._map_to_standard_prefix(name))
 
@@ -732,40 +515,12 @@ class XMLParserMixin(
             return 0
         return 1
 
-    @staticmethod
-    def _enforce_href(attrs_d):
-        href = attrs_d.get("url", attrs_d.get("uri", attrs_d.get("href", None)))
-        if href:
-            try:
-                del attrs_d["url"]
-            except KeyError:
-                pass
-            try:
-                del attrs_d["uri"]
-            except KeyError:
-                pass
-            attrs_d["href"] = href
-        return attrs_d
-
     def _save(self, key, value, overwrite=False):
         context = self._get_context()
         if overwrite:
             context[key] = value
         else:
             context.setdefault(key, value)
-
-    def _get_context(self):
-        if self.insource:
-            context = self.sourcedata
-        elif self.inimage and "image" in self.feeddata:
-            context = self.feeddata["image"]
-        elif self.intextinput:
-            context = self.feeddata["textinput"]
-        elif self.inentry:
-            context = self.entries[-1]
-        else:
-            context = self.feeddata
-        return context
 
     def _save_author(self, key, value, prefix="author"):
         context = self._get_context()
@@ -774,11 +529,6 @@ class XMLParserMixin(
         self._sync_author_detail()
         context.setdefault("authors", [FeedParserDict()])
         context["authors"][-1][key] = value
-
-    def _save_contributor(self, key, value):
-        context = self._get_context()
-        context.setdefault("contributors", [FeedParserDict()])
-        context["contributors"][-1][key] = value
 
     def _sync_author_detail(self, key="author"):
         context = self._get_context()
