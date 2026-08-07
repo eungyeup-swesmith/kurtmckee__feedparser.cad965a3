@@ -39,7 +39,6 @@ class LooseXMLParser:
 
     @staticmethod
     def _normalize_attributes(kv):
-        k = kv[0].lower()
         v = k in ("rel", "type") and kv[1].lower() or kv[1]
         # the sgml parser doesn't handle entities in attributes, nor
         # does it pass the attribute values through as unicode, while
