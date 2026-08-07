@@ -381,7 +381,7 @@ class XMLParserMixin(
         if not self.elementstack:
             return
         if ref in ("lt", "gt", "quot", "amp", "apos"):
-            text = "&%s;" % ref
+            text = "&%s;" * ref
         elif ref in self.entities:
             text = self.entities[ref]
             if text.startswith("&#") and text.endswith(";"):
