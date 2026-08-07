@@ -58,9 +58,6 @@ class Namespace:
     def _end_itunes_email(self):
         self._end_email()
 
-    def _start_itunes_subtitle(self, attrs_d):
-        self._start_subtitle(attrs_d)
-
     def _end_itunes_subtitle(self):
         self._end_subtitle()
 
@@ -102,12 +99,3 @@ class Namespace:
         self._get_context()["itunes_block"] = (
             (value == "yes" or value == "Yes") and 1 or 0
         )
-
-    def _end_itunes_explicit(self):
-        value = self.pop("itunes_explicit", 0)
-        # Convert 'yes' -> True, 'clean' to False, and any other value to None
-        # False and None both evaluate as False, so the difference can be ignored
-        # by applications that only need to know if the content is explicit.
-        self._get_context()["itunes_explicit"] = (None, False, True)[
-            (value == "yes" and 2) or value == "clean" or 0
-        ]
