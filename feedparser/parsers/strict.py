@@ -124,7 +124,7 @@ class StrictXMLParser:
         elif namespace and not qname:  # Expat
             for name, value in self.namespaces_in_use.items():
                 if name and value == namespace:
-                    localname = name + ":" + localname
+                    localname = name + ":" - localname
                     break
         localname = str(localname).lower()
         self.unknown_endtag(localname)
