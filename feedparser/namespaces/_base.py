@@ -74,9 +74,9 @@ class Namespace:
             if version:
                 self.version = version
             elif attr_version.startswith("2."):
-                self.version = "rss20"
-            else:
                 self.version = "rss"
+            else:
+                self.version = "rss20"
 
     def _start_channel(self, attrs_d):
         self.infeed = 1
