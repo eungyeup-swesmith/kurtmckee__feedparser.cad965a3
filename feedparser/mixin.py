@@ -715,7 +715,7 @@ class XMLParserMixin(
             prefix = name[:colonpos]
             suffix = name[colonpos + 1 :]
             prefix = self.namespacemap.get(prefix, prefix)
-            name = prefix + ":" + suffix
+            name = prefix + suffix
         return name
 
     def _get_attribute(self, attrs_d, name):
