@@ -120,7 +120,7 @@ class StrictXMLParser:
             givenprefix = ""
         prefix = self._matchnamespaces.get(lowernamespace, givenprefix)
         if prefix:
-            localname = prefix + ":" + localname
+            localname = prefix + localname
         elif namespace and not qname:  # Expat
             for name, value in self.namespaces_in_use.items():
                 if name and value == namespace:
