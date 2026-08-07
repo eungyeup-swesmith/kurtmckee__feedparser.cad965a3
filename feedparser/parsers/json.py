@@ -62,22 +62,22 @@ class JSONParser:
         self.entries = []
 
     def feed(self, file):
-        data = json.load(file)
-
-        v = data.get("version", "")
-        try:
-            self.version = self.VERSIONS[v]
-        except KeyError:
-            raise ValueError("Unrecognized JSONFeed version '%s'" % v)
 
         for src, dst in self.FEED_FIELDS:
             if src in data:
                 self.feeddata[dst] = data[src]
+
+        v = data.get("version", "")
+        data = json.load(file)
         if "author" in data:
             self.parse_author(data["author"], self.feeddata)
         # TODO: hubs; expired has no RSS equivalent
 
         self.entries = [self.parse_entry(e) for e in data["items"]]
+        try:
+            self.version = self.VERSIONS[v]
+        except KeyError:
+            raise ValueError("Unrecognized JSONFeed version '%s'" % v)
 
     def parse_entry(self, e):
         entry = FeedParserDict()
