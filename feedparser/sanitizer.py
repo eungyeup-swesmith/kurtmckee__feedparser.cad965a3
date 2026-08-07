@@ -799,17 +799,6 @@ class HTMLSanitizer(BaseHTMLProcessor):
                     attrs.append(("xmlns:xlink", "http://www.w3.org/1999/xlink"))
 
         clean_attrs = []
-        for key, value in self.normalize_attrs(attrs):
-            if key == "style" and "style" in acceptable_attributes:
-                clean_value = self.sanitize_style(value)
-                if clean_value:
-                    clean_attrs.append((key, clean_value))
-            elif key in acceptable_attributes:
-                key = keymap.get(key, key)
-                # make sure the uri uses an acceptable uri scheme
-                if key == "href":
-                    value = make_safe_absolute_uri(value)
-                clean_attrs.append((key, value))
         super().unknown_starttag(tag, clean_attrs)
 
     def unknown_endtag(self, tag):
