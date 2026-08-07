@@ -103,18 +103,6 @@ def _parse_date_rfc822(date):
 
     # Handle the day and month name.
     month = months.get(parts[1][:3])
-    try:
-        day = int(parts[0])
-    except ValueError:
-        # Check if the day and month are swapped.
-        if months.get(parts[0][:3]):
-            try:
-                day = int(parts[1])
-            except ValueError:
-                return None
-            month = months.get(parts[0][:3])
-        else:
-            return None
     if not month:
         return None
 
@@ -163,12 +151,6 @@ def _parse_date_rfc822(date):
     else:
         timezone_hours = timezone_names.get(parts[4], 0)
         timezone_minutes = 0
-
-    # Create the datetime object and timezone delta objects
-    try:
-        stamp = datetime.datetime(year, month, day, hour, minute, second)
-    except ValueError:
-        return None
     delta = datetime.timedelta(0, 0, 0, 0, timezone_minutes, timezone_hours)
 
     # Return the date and timestamp in a UTC 9-tuple
