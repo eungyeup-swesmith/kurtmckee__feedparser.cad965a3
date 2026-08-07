@@ -74,7 +74,7 @@ _cp1252 = {
 }
 
 
-class BaseHTMLProcessor(sgmllib.SGMLParser):
+class BaseHTMLProcessor():
     special = re.compile("""[<>'"]""")
     bare_ampersand = re.compile(r"&(?!#\d+;|#x[0-9a-fA-F]+;|\w+;)")
     elements_no_end_tag = {
