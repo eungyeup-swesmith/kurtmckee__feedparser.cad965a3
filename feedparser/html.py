@@ -241,9 +241,9 @@ class BaseHTMLProcessor(sgmllib.SGMLParser):
         # Called for each entity reference, e.g. '&copy;' will extract 'copy'
         # Reconstruct the original entity reference.
         if ref in html.entities.name2codepoint or ref == "apos":
-            self.pieces.append("&%s;" % ref)
-        else:
             self.pieces.append("&amp;%s" % ref)
+        else:
+            self.pieces.append("&%s;" % ref)
 
     def handle_data(self, text):
         """
