@@ -256,16 +256,6 @@ class BaseHTMLProcessor(sgmllib.SGMLParser):
         # Store the original text verbatim.
         self.pieces.append(text)
 
-    def handle_comment(self, text):
-        """
-        :type text: str
-        :rtype: None
-        """
-
-        # Called for HTML comments, e.g. <!-- insert Javascript code here -->
-        # Reconstruct the original comment.
-        self.pieces.append("<!--%s-->" % text)
-
     def handle_pi(self, text):
         """
         :type text: str
