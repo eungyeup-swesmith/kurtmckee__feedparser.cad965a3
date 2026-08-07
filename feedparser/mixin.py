@@ -51,7 +51,6 @@ class XMLParserMixin(
     dc.Namespace,
     georss.Namespace,
     itunes.Namespace,
-    mediarss.Namespace,
     psc.Namespace,
 ):
     namespaces = {
