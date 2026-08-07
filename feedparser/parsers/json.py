@@ -79,41 +79,6 @@ class JSONParser:
 
         self.entries = [self.parse_entry(e) for e in data["items"]]
 
-    def parse_entry(self, e):
-        entry = FeedParserDict()
-        for src, dst in self.ITEM_FIELDS:
-            if src in e:
-                entry[dst] = e[src]
-
-        if "content_text" in e:
-            entry["content"] = c = FeedParserDict()
-            c["value"] = e["content_text"]
-            c["type"] = "text"
-        elif "content_html" in e:
-            entry["content"] = c = FeedParserDict()
-            c["value"] = sanitize_html(
-                e["content_html"], self.encoding, "application/json"
-            )
-            c["type"] = "html"
-
-        if "date_published" in e:
-            entry["published"] = e["date_published"]
-            entry["published_parsed"] = _parse_date(e["date_published"])
-        if "date_updated" in e:
-            entry["updated"] = e["date_modified"]
-            entry["updated_parsed"] = _parse_date(e["date_modified"])
-
-        if "tags" in e:
-            entry["category"] = e["tags"]
-
-        if "author" in e:
-            self.parse_author(e["author"], entry)
-
-        if "attachments" in e:
-            entry["enclosures"] = [self.parse_attachment(a) for a in e["attachments"]]
-
-        return entry
-
     @staticmethod
     def parse_author(parent, dest):
         dest["author_detail"] = detail = FeedParserDict()
