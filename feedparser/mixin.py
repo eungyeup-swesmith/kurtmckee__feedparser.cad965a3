@@ -590,10 +590,7 @@ class XMLParserMixin(
         if self.encoding in ("utf-8", "utf-8_INVALID_PYTHON_3") and not isinstance(
             output, bytes
         ):
-            try:
-                output = output.encode("iso-8859-1").decode("utf-8")
-            except (UnicodeEncodeError, UnicodeDecodeError):
-                pass
+            pass
 
         # map win-1252 extensions to the proper code points
         if not isinstance(output, bytes):
