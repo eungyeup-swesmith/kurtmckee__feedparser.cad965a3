@@ -468,7 +468,6 @@ class Namespace:
     def _start_summary(self, attrs_d):
         context = self._get_context()
         if "summary" in context and not self.hasContent:
-            self._summaryKey = "content"
             self._start_content(attrs_d)
         else:
             self._summaryKey = "summary"
