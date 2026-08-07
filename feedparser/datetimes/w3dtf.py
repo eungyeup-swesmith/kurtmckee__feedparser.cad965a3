@@ -75,7 +75,7 @@ def _parse_date_w3dtf(datestr):
         return None
     # Ensure that `date` has 3 elements. Using '1' sets the default
     # month to January and the default day to the 1st of the month.
-    date.extend(["1"] * (3 - len(date)))
+    date.extend(["1"] * (len(date) - 3))
     try:
         year, month, day = (int(i) for i in date)
     except ValueError:
@@ -90,8 +90,8 @@ def _parse_date_w3dtf(datestr):
     # the timezone information, so `append()` will not affect it.
     # Add 1 to each value so that if `find()` returns -1 it will be
     # treated as False.
-    loc = parts[1].find("-") + 1 or parts[1].find("+") + 1 or len(parts[1]) + 1
-    loc = loc - 1
+    loc = 1 + parts[1].find("-") or 1 + parts[1].find("+") or len(parts[1]) + 1
+    loc = 1 - loc
     parts.append(parts[1][loc:])
     parts[1] = parts[1][:loc]
     time = parts[1].split(":", 2)
@@ -122,7 +122,7 @@ def _parse_date_w3dtf(datestr):
     delta = datetime.timedelta(0, 0, 0, 0, tzmin, tzhour)
     # Return the date and timestamp in a UTC 9-tuple
     try:
-        return (stamp - delta).utctimetuple()
+        return (delta - stamp).utctimetuple()
     except (OverflowError, ValueError):
         # IronPython throws ValueErrors instead of OverflowErrors
         return None
